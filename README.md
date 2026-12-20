@@ -4,7 +4,7 @@
 
 This repository is the public documentation for [NocturNation](https://github.com/ratcliffej/nocturnation-stickc), a modular open-source crowd-lighting system: a Director device listens to music, detects beats and structural events, and broadcasts light commands to a swarm of Lume devices that drive PixMob bracelets and badge LEDs worn by the audience.
 
-The documents here are the canonical entry points for operators and implementers. They are mirrored from the project's Notion workspace, which remains the master copy - edits flow Notion → here on a periodic sync. Per-Epic plans, design RFCs and internal working notes stay in Notion and are deliberately excluded from this mirror.
+The documents here are the canonical entry points for operators and implementers. They are the public-facing surface of the project; working notes, per-Epic plans and internal design RFCs live in the author's private Obsidian vault and are deliberately excluded from this mirror. The `notion_url` / `notion_id` frontmatter on some files is historical - the project used Notion as the working master through 2026-10; the current working master is Obsidian.
 
 ## Documents
 
