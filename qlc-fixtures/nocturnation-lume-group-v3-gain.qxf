@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>5.2.1</Version>
+  <Author>NocturNation contributors</Author>
+ </Creator>
+ <Manufacturer>NocturNation</Manufacturer>
+ <Model>Lume Group v3 Gain (DMX bridge)</Model>
+ <Type>Color Changer</Type>
+ <!-- Per-LED RGB: 12 LEDs × 3 channels = 36 channels. LD programs a
+      scene by setting each LED's colour individually; these are
+      scene-set controls, not live-driven. -->
+ <Channel Name="LED 1 R" Preset="IntensityRed"/>
+ <Channel Name="LED 1 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 1 B" Preset="IntensityBlue"/>
+ <Channel Name="LED 2 R" Preset="IntensityRed"/>
+ <Channel Name="LED 2 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 2 B" Preset="IntensityBlue"/>
+ <Channel Name="LED 3 R" Preset="IntensityRed"/>
+ <Channel Name="LED 3 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 3 B" Preset="IntensityBlue"/>
+ <Channel Name="LED 4 R" Preset="IntensityRed"/>
+ <Channel Name="LED 4 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 4 B" Preset="IntensityBlue"/>
+ <Channel Name="LED 5 R" Preset="IntensityRed"/>
+ <Channel Name="LED 5 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 5 B" Preset="IntensityBlue"/>
+ <Channel Name="LED 6 R" Preset="IntensityRed"/>
+ <Channel Name="LED 6 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 6 B" Preset="IntensityBlue"/>
+ <Channel Name="LED 7 R" Preset="IntensityRed"/>
+ <Channel Name="LED 7 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 7 B" Preset="IntensityBlue"/>
+ <Channel Name="LED 8 R" Preset="IntensityRed"/>
+ <Channel Name="LED 8 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 8 B" Preset="IntensityBlue"/>
+ <Channel Name="LED 9 R" Preset="IntensityRed"/>
+ <Channel Name="LED 9 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 9 B" Preset="IntensityBlue"/>
+ <Channel Name="LED 10 R" Preset="IntensityRed"/>
+ <Channel Name="LED 10 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 10 B" Preset="IntensityBlue"/>
+ <Channel Name="LED 11 R" Preset="IntensityRed"/>
+ <Channel Name="LED 11 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 11 B" Preset="IntensityBlue"/>
+ <Channel Name="LED 12 R" Preset="IntensityRed"/>
+ <Channel Name="LED 12 G" Preset="IntensityGreen"/>
+ <Channel Name="LED 12 B" Preset="IntensityBlue"/>
+ <!-- Group master RGB override. When any of these is non-zero, the
+      Lume paints every LED in this group with this colour, overriding
+      the per-LED scene. Setting all three to zero returns control to
+      the per-LED channels. -->
+ <Channel Name="Master R" Preset="IntensityRed"/>
+ <Channel Name="Master G" Preset="IntensityGreen"/>
+ <Channel Name="Master B" Preset="IntensityBlue"/>
+ <!-- Group master gain. This is the LD's live-performance fader.
+      128 = render the authored baseline exactly. 0 = group dark.
+      Values above 128 are overdrive - the Lume boosts channels above
+      the authored baseline. Overdrive is honoured verbatim on USB-
+      powered Lumes (bright stage effect) and clamped at unity on
+      battery Lumes (so punter wearables stay inside their brightness
+      envelope). -->
+ <Channel Name="Master Gain">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="0">Black</Capability>
+  <Capability Min="1" Max="127">Dim</Capability>
+  <Capability Min="128" Max="128">Unity (authored baseline exact)</Capability>
+  <Capability Min="129" Max="255">Overdrive (USB-powered Lumes only)</Capability>
+ </Channel>
+ <!-- Pattern mask low + high nibble pack a 12-bit tile mask that
+      repeats across the 12-LED ring. Bit 0 = LED 1, bit 11 = LED 12.
+      Pattern RGB sets the mask's colour. Mask zero = no pattern. -->
+ <Channel Name="Pattern Mask Lo">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="0">No pattern</Capability>
+  <Capability Min="1" Max="255">Mask bits 0..7 of 12-bit tile</Capability>
+ </Channel>
+ <Channel Name="Pattern Mask Hi">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="0">No pattern (upper nibble only)</Capability>
+  <Capability Min="1" Max="15">Mask bits 8..11 of 12-bit tile</Capability>
+  <Capability Min="16" Max="255">Reserved (upper 4 bits ignored)</Capability>
+ </Channel>
+ <Channel Name="Pattern R" Preset="IntensityRed"/>
+ <Channel Name="Pattern G" Preset="IntensityGreen"/>
+ <Channel Name="Pattern B" Preset="IntensityBlue"/>
+ <Mode Name="Group (45ch)">
+  <Channel Number="0">LED 1 R</Channel>
+  <Channel Number="1">LED 1 G</Channel>
+  <Channel Number="2">LED 1 B</Channel>
+  <Channel Number="3">LED 2 R</Channel>
+  <Channel Number="4">LED 2 G</Channel>
+  <Channel Number="5">LED 2 B</Channel>
+  <Channel Number="6">LED 3 R</Channel>
+  <Channel Number="7">LED 3 G</Channel>
+  <Channel Number="8">LED 3 B</Channel>
+  <Channel Number="9">LED 4 R</Channel>
+  <Channel Number="10">LED 4 G</Channel>
+  <Channel Number="11">LED 4 B</Channel>
+  <Channel Number="12">LED 5 R</Channel>
+  <Channel Number="13">LED 5 G</Channel>
+  <Channel Number="14">LED 5 B</Channel>
+  <Channel Number="15">LED 6 R</Channel>
+  <Channel Number="16">LED 6 G</Channel>
+  <Channel Number="17">LED 6 B</Channel>
+  <Channel Number="18">LED 7 R</Channel>
+  <Channel Number="19">LED 7 G</Channel>
+  <Channel Number="20">LED 7 B</Channel>
+  <Channel Number="21">LED 8 R</Channel>
+  <Channel Number="22">LED 8 G</Channel>
+  <Channel Number="23">LED 8 B</Channel>
+  <Channel Number="24">LED 9 R</Channel>
+  <Channel Number="25">LED 9 G</Channel>
+  <Channel Number="26">LED 9 B</Channel>
+  <Channel Number="27">LED 10 R</Channel>
+  <Channel Number="28">LED 10 G</Channel>
+  <Channel Number="29">LED 10 B</Channel>
+  <Channel Number="30">LED 11 R</Channel>
+  <Channel Number="31">LED 11 G</Channel>
+  <Channel Number="32">LED 11 B</Channel>
+  <Channel Number="33">LED 12 R</Channel>
+  <Channel Number="34">LED 12 G</Channel>
+  <Channel Number="35">LED 12 B</Channel>
+  <Channel Number="36">Master R</Channel>
+  <Channel Number="37">Master G</Channel>
+  <Channel Number="38">Master B</Channel>
+  <Channel Number="39">Master Gain</Channel>
+  <Channel Number="40">Pattern Mask Lo</Channel>
+  <Channel Number="41">Pattern Mask Hi</Channel>
+  <Channel Number="42">Pattern R</Channel>
+  <Channel Number="43">Pattern G</Channel>
+  <Channel Number="44">Pattern B</Channel>
+  <Head>
+   <Channel>0</Channel><Channel>1</Channel><Channel>2</Channel>
+  </Head>
+  <Head>
+   <Channel>3</Channel><Channel>4</Channel><Channel>5</Channel>
+  </Head>
+  <Head>
+   <Channel>6</Channel><Channel>7</Channel><Channel>8</Channel>
+  </Head>
+  <Head>
+   <Channel>9</Channel><Channel>10</Channel><Channel>11</Channel>
+  </Head>
+  <Head>
+   <Channel>12</Channel><Channel>13</Channel><Channel>14</Channel>
+  </Head>
+  <Head>
+   <Channel>15</Channel><Channel>16</Channel><Channel>17</Channel>
+  </Head>
+  <Head>
+   <Channel>18</Channel><Channel>19</Channel><Channel>20</Channel>
+  </Head>
+  <Head>
+   <Channel>21</Channel><Channel>22</Channel><Channel>23</Channel>
+  </Head>
+  <Head>
+   <Channel>24</Channel><Channel>25</Channel><Channel>26</Channel>
+  </Head>
+  <Head>
+   <Channel>27</Channel><Channel>28</Channel><Channel>29</Channel>
+  </Head>
+  <Head>
+   <Channel>30</Channel><Channel>31</Channel><Channel>32</Channel>
+  </Head>
+  <Head>
+   <Channel>33</Channel><Channel>34</Channel><Channel>35</Channel>
+  </Head>
+  <Head>
+   <Channel>36</Channel><Channel>37</Channel><Channel>38</Channel>
+  </Head>
+  <Head>
+   <Channel>42</Channel><Channel>43</Channel><Channel>44</Channel>
+  </Head>
+ </Mode>
+ <Physical>
+  <Bulb Type="LED" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="0" DmxConnector="3-pin"/>
+ </Physical>
+</FixtureDefinition>

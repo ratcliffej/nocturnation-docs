@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>5.2.1</Version>
+  <Author>NocturNation contributors</Author>
+ </Creator>
+ <Manufacturer>NocturNation</Manufacturer>
+ <Model>Global Grand Master (DMX bridge)</Model>
+ <Type>Dimmer</Type>
+ <!-- Global grand master: scales every group's effective gain
+      multiplicatively. 128 = unity across the fleet (groups render
+      exactly as their individual master-gain channels dictate).
+      0 = fleet dark; > 128 = fleet-wide overdrive (honoured per
+      Lume by its own USB-detect gate). -->
+ <Channel Name="Grand Master">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="0">Fleet black</Capability>
+  <Capability Min="1" Max="127">Fleet dim</Capability>
+  <Capability Min="128" Max="128">Unity (per-group gains honoured as-is)</Capability>
+  <Capability Min="129" Max="255">Fleet overdrive (USB-powered Lumes only)</Capability>
+ </Channel>
+ <!-- Instant blackout. Any value >= 128 forces fleet gain to 0,
+      regardless of the grand master or per-group gains. Snapping
+      back below 128 restores whatever the per-group gain channels
+      currently say. -->
+ <Channel Name="Blackout">
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="127">Off (groups honoured)</Capability>
+  <Capability Min="128" Max="255">BLACKOUT (every group dark)</Capability>
+ </Channel>
+ <Mode Name="Global (2ch)">
+  <Channel Number="0">Grand Master</Channel>
+  <Channel Number="1">Blackout</Channel>
+ </Mode>
+ <Physical>
+  <Bulb Type="LED" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="0" DmxConnector="3-pin"/>
+ </Physical>
+</FixtureDefinition>
