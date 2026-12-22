@@ -45,7 +45,7 @@ The architecture spec is explicit on this: NocturNation is a fixture, not a ligh
 
 The architecture spec calls this the "DMX-driven" mode in §1.2 *Implications for the DMX direction*. This guide is your way into it.
 
-**The mental model.** QLC+ generates a stream of DMX values (numbers between 0 and 255, on numbered channels) and sends them down a wire to NocturNation. The StickC reads those channels, decides what each value means (channel 1 = master intensity, channel 2 = strobe rate, channels 3-5 = pulse RGB, etc.), and broadcasts NocturNation events to the bracelets and Tildagons. From the LD's point of view, NocturNation is a fixture with twelve channels per Lume group - exactly the same shape as a generic RGB par-can or wash light in any other console session.
+**The mental model.** QLC+ generates a stream of DMX values (numbers between 0 and 255, on numbered channels) and sends them down a wire to NocturNation. The StickC reads those channels, decides what each value means (channels 1-36 = twelve per-LED RGB triples, channel 40 = the live gain fader, etc.), and broadcasts NocturNation events to the Lumes. From the LD's point of view, NocturNation is a 45-channel fixture patched once per addressable Lume group, plus a tiny 2-channel fixture at the top of the universe that acts as grand master + blackout.
 
 ---
 
@@ -126,15 +126,15 @@ What a channel "means" is defined by the fixture occupying that channel address.
 
 ### Fixture
 
-A logical device that occupies **N consecutive channels** starting at a base address. The fixture file (a `.qxf` file in QLC+'s case) tells QLC+ "this device has 12 channels - channel 1 is Master Intensity, channel 2 is Strobe Rate, channels 3-5 are Pulse R/G/B, …". Once added, you address the fixture by its meaningful names instead of channel numbers.
+A logical device that occupies **N consecutive channels** starting at a base address. The fixture file (a `.qxf` file in QLC+'s case) tells QLC+ "this device has 45 channels — channels 1-36 are twelve per-LED RGBs, channels 37-39 are a group master RGB override, channel 40 is the group gain fader, channels 41-45 are a pattern overlay". Once added, you address the fixture by its meaningful names instead of channel numbers.
 
-The NocturNation fixture is **12 channels per Lume group**. We'll add it to QLC+ in section 6.
+The NocturNation fixture is **45 channels per Lume group**, and the fleet ships with **eight addressable groups** (ch 1-360) plus a **2-channel global block** at 509-510 (grand master + blackout). We'll add both to QLC+ in section 6.
 
 *When you reach for this:* whenever you add or move hardware. One fixture per Lume group in NocturNation's case.
 
 ### Scene
 
-A **saved set of channel values** - a single lighting state. "All NocturNation groups: blue at 50 % intensity, wash anchor B = cyan." Once saved, you can recall a Scene with a button, or fade smoothly to it over a chosen time. Scenes are the fundamental building blocks of any show.
+A **saved set of channel values** - a single lighting state. "Group 1 master RGB = warm orange, gain = unity." Once saved, you can recall a Scene with a button, or fade smoothly to it over a chosen time. Scenes are the fundamental building blocks of any show.
 
 *When you reach for this:* every static "look" in your show is a Scene. The verse look, the chorus look, the blackout - each one.
 
@@ -338,38 +338,47 @@ If `in=` stays at 0 but `drops=N` is climbing in the `--no-ui` output, that's th
 
 ### 6.5 Add the NocturNation fixtures
 
-NocturNation v2 uses a **7-fixture-per-universe** layout — one Broadcast (reaches every Lume regardless of configured group) plus six Group fixtures (each addressing a distinct Lume group). One fixture instance per addressable group means the LD can scene each group independently — "audience zone A red, zone B blue, broadcast dark".
+NocturNation v3 uses a **9-fixture-per-universe** layout: eight Group fixtures (each addressing a distinct Lume group, ch 1-360) plus one small Global fixture at the top of the universe for grand master + blackout (ch 509-510). One fixture instance per addressable group means the LD can scene each group independently — "audience zone A red, zone B blue, zone C dark".
 
-**Install the fixture definition (one-time):**
+**Install the fixture definitions (one-time):**
 
-1. Download [`nocturnation-lume-group-v2.qxf`](qlc-fixtures/nocturnation-lume-group-v2.qxf) from this repo.
-2. Drop it into QLC+'s user fixture directory:
+1. Download both `.qxf` files from this repo's `qlc-fixtures/` directory:
+   - [`nocturnation-lume-group-v3-gain.qxf`](qlc-fixtures/nocturnation-lume-group-v3-gain.qxf)
+   - [`nocturnation-global-grand-master.qxf`](qlc-fixtures/nocturnation-global-grand-master.qxf)
+2. Drop them into QLC+'s user fixture directory:
    - **macOS:** `~/Library/Application Support/QLC+/Fixtures/`
    - **Windows:** `%USERPROFILE%\QLC+\Fixtures\`
    - **Linux:** `~/.qlcplus/fixtures/`
-3. Restart QLC+ so it picks up the new file.
+3. Restart QLC+ so it picks up the new files.
 
-**Patch the 7 fixture instances** (Fixtures panel → "Add fixture" / "+" button). All seven use the **same** "Block (40ch)" mode — just patched at different addresses.
+**Patch the 8 group fixtures** (Fixtures panel → "Add fixture" / "+" button). All eight use the **same** "Group (45ch)" mode — just patched at different addresses.
 
 | # | Manufacturer | Model | Mode | Universe address |
 |---|--------------|-------|------|---------|
-| 1 | NocturNation | Lume Group v2 (DMX bridge) | Block (40ch) | **1** (Broadcast) |
-| 2 | NocturNation | Lume Group v2 | Block (40ch) | **41** (Group 1) |
-| 3 | NocturNation | Lume Group v2 | Block (40ch) | **81** (Group 2) |
-| 4 | NocturNation | Lume Group v2 | Block (40ch) | **121** (Group 3) |
-| 5 | NocturNation | Lume Group v2 | Block (40ch) | **161** (Group 4) |
-| 6 | NocturNation | Lume Group v2 | Block (40ch) | **201** (Group 5) |
-| 7 | NocturNation | Lume Group v2 | Block (40ch) | **241** (Group 6) |
+| 1 | NocturNation | Lume Group v3 Gain | Group (45ch) | **1** (Group 1) |
+| 2 | NocturNation | Lume Group v3 Gain | Group (45ch) | **46** (Group 2) |
+| 3 | NocturNation | Lume Group v3 Gain | Group (45ch) | **91** (Group 3) |
+| 4 | NocturNation | Lume Group v3 Gain | Group (45ch) | **136** (Group 4) |
+| 5 | NocturNation | Lume Group v3 Gain | Group (45ch) | **181** (Group 5) |
+| 6 | NocturNation | Lume Group v3 Gain | Group (45ch) | **226** (Group 6) |
+| 7 | NocturNation | Lume Group v3 Gain | Group (45ch) | **271** (Group 7) |
+| 8 | NocturNation | Lume Group v3 Gain | Group (45ch) | **316** (Group 8) |
 
-Name them descriptively in QLC+ — "Broadcast", "Group 1", "Group 2", … — so Scenes and Chasers later read clearly. The exact address spacing matches the firmware's per-block parser; do not shift them.
+**Then patch the global fixture at the top of the universe:**
 
-**You don't have to patch all seven today.** Broadcast plus Group 1 is enough for first light. The other five can wait until you have multiple Lumes configured to different `group_id`s via the Settings menu.
+| # | Manufacturer | Model | Mode | Universe address |
+|---|--------------|-------|------|---------|
+| 9 | NocturNation | Global Grand Master | Global (2ch) | **509** |
 
-> **Group routing on the Lume side.** Each Lume has a `group_id` setting (Tildagon Settings menu / StickC Config menu). A Lume with `group_id=0` accepts only Broadcast. A Lume with `group_id=2` accepts Broadcast AND Group 2 fixture events. Don't worry about this for first light — leave Lumes at the default (`group_id=0`) and drive the Broadcast fixture.
+Name them descriptively in QLC+ — "Group 1", "Group 2", …, "Global" — so Scenes and Chasers later read clearly. The exact address spacing matches the firmware's per-block parser; do not shift them.
+
+**You don't have to patch all eight group fixtures today.** Group 1 plus the Global fixture is enough for first light. The other seven can wait until you have multiple Lumes configured to different `group_id`s via the Settings menu.
+
+> **Group routing on the Lume side.** Each Lume has a `group_id` setting (Tildagon Settings menu / StickC Config menu). A Lume with `group_id=2` accepts Group 2 fixture events. Punter badges self-distribute randomly into groups 1-3 at first install (see the fixtures README), so a show that targets groups 1, 2 and 3 reaches the whole audience in three independently-addressable zones.
 
 ### Save the workspace
 
-In QLC+: **File → Save Workspace**. Pick a name like `nocturnation-test.qxw`. Reopening QLC+ and loading this workspace restores the Universe 1 → Art-Net config AND your 10 patched fixtures without redoing the clicks. (You still need to start the shim first each session.)
+In QLC+: **File → Save Workspace**. Pick a name like `nocturnation-test.qxw`. Reopening QLC+ and loading this workspace restores the Universe 1 → Art-Net config AND your patched fixtures without redoing the clicks. (You still need to start the shim first each session.)
 
 ---
 
@@ -377,11 +386,11 @@ In QLC+: **File → Save Workspace**. Pick a name like `nocturnation-test.qxw`. 
 
 This is the validation moment - the first time a slider you drag in QLC+ produces a visible response on a Lume. If section 6 was preparation, section 7 is the closing-the-loop. Once first light works, every other section in this guide is layering on top of a system that's already alive.
 
-> **⚠ Important - Master Intensity is a brightness scalar, not a colour source.**
+> **⚠ Important - Master Gain multiplies the baseline. A dark baseline stays dark.**
 >
-> The most common first-light surprise: dragging **only** universe channel 1 (Broadcast Master Intensity) appears to do nothing. The data IS reaching the Lumes (the shim's frame count climbs; the Stick's `f:` counter climbs; the Lume is receiving messages), but **the emitted colour is `wash_RGB × master / 255` per channel**, and with the wash anchor RGBs all at zero the result is `0 × master = 0` — black, however high you push master.
+> The most common first-light surprise: dragging **only** channel 40 (Group Master Gain) appears to do nothing. The data IS reaching the Lumes (the shim's frame count climbs; the Stick's `f:` counter climbs; the Lume is receiving messages), but **the emitted colour is `baseline_RGB × gain / 128` per channel**, and with every LED's baseline RGB at zero the result is `0 × gain = 0` — black, however high you push gain.
 >
-> **To see colour, set a Wash A RGB anchor first (channel 11, 12, or 13), THEN raise master.** That order is the sanity check the steps below walk you through.
+> **To see colour, set at least one LED's RGB first (any of channels 1-36), THEN raise gain.** That order is the sanity check the steps below walk you through.
 
 > **Pre-flight checklist:**
 >
@@ -404,7 +413,7 @@ The Stick's LCD switches to the DMX Bridge **status view**:
 - Connection state — "connected" (green) when bytes are arriving recently, "idle" (amber) otherwise.
 - Frame count, frames-per-second, and the timestamp of the most recent frame.
 
-A **diagnostics view** is available via Btn1 short-press: 12 rows showing the live hex value + role label + a bar visualisation of each NocturNation channel (Master / Strobe / Pulse RGB+Trigger / Wash A RGB / Wash B RGB). Useful for confirming QLC+ is sending what you expect. Btn1 toggles back to the status view.
+A **diagnostics view** is available via Btn1 short-press: rows showing the live hex value + role label + a bar visualisation for a representative sample of the group block's 45 channels (per-LED RGBs, group master RGB + gain, pattern mask + RGB). Useful for confirming QLC+ is sending what you expect. Btn1 toggles back to the status view.
 
 **Back-gesture exits to the Director picker** (Btn2 long-press). Other inputs are deliberately ignored while in DMX Bridge — the only valid actions are "look" and "leave", so an operator can't accidentally derail a live show by hitting the wrong button.
 
@@ -422,68 +431,73 @@ Click the **Simple Desk** panel in QLC+. You should see a horizontal strip of ch
 
 ### Step 3: light a Lume
 
-NocturNation's 23-channel-per-fixture layout (Epic 7 B7). Channels 24+ in each fixture instance are reserved for future expansion and ignored by the firmware.
+NocturNation's **45-channel-per-group** layout. Group 1 sits at universe addresses 1-45.
 
-| Fixture offset | Universe address (Broadcast at 1) | Field |
+| Fixture offset | Universe address (Group 1) | Field |
 |---:|---:|-------|
-| 1 | 1 | Master Intensity *(brightness scalar)* |
-| 2 | 2 | Strobe Rate |
-| 3 | 3 | Pulse R |
-| 4 | 4 | Pulse G |
-| 5 | 5 | Pulse B |
-| 6 | 6 | Pulse Trigger *(rising edge past 128 fires)* |
-| 7 | 7 | Pulse Attack *(named-range enum)* |
-| 8 | 8 | Pulse Sustain |
-| 9 | 9 | Pulse Release |
-| 10 | 10 | Pulse Probability *(low slider = rare; high = always)* |
-| **11** | **11** | **Wash A R** |
-| 12 | 12 | Wash A G |
-| 13 | 13 | Wash A B |
-| 14 | 14 | Wash B R |
-| 15 | 15 | Wash B G |
-| 16 | 16 | Wash B B |
-| 17 | 17 | Wash Cycle *(0 = hold A; 1..255 = 0.1..25.5 s A↔B↔A)* |
-| 18 | 18 | Wash Intensity *(independent of Master)* |
-| 19 | 19 | Wash Attack *(100 ms units)* |
-| 20 | 20 | Wash Release *(100 ms units)* |
-| 21 | 21 | Wash TTL Lo *(seconds, low byte)* |
-| 22 | 22 | Wash TTL Hi *(seconds, high byte)* |
-| 23 | 23 | Wash Pulse Response *(<128 suppress; ≥128 overlay)* |
+| 1-3 | 1-3 | LED 1 R / G / B |
+| 4-6 | 4-6 | LED 2 R / G / B |
+| 7-9 | 7-9 | LED 3 R / G / B |
+| 10-12 | 10-12 | LED 4 R / G / B |
+| 13-15 | 13-15 | LED 5 R / G / B |
+| 16-18 | 16-18 | LED 6 R / G / B |
+| 19-21 | 19-21 | LED 7 R / G / B |
+| 22-24 | 22-24 | LED 8 R / G / B |
+| 25-27 | 25-27 | LED 9 R / G / B |
+| 28-30 | 28-30 | LED 10 R / G / B |
+| 31-33 | 31-33 | LED 11 R / G / B |
+| 34-36 | 34-36 | LED 12 R / G / B |
+| 37-39 | 37-39 | Master R / G / B *(flat-colour override; any non-zero overrides the per-LED scene)* |
+| **40** | **40** | **Master Gain** *(the live fader; 128 = unity; 0 = black; >128 = overdrive)* |
+| 41-42 | 41-42 | Pattern Mask Lo / Hi *(12-bit tile mask)* |
+| 43-45 | 43-45 | Pattern R / G / B *(colour of the pattern overlay)* |
 
-Group fixtures use the same offsets but shifted: Group 1's Wash A R is at universe address 51 (41 + 10), Group 2's at 91, Group 3's at 131, and so on (add 40 per group).
+Groups 2-8 use the same offsets, shifted: Group 2 starts at 46, Group 3 at 91, add 45 per group. Global grand master + blackout live at 509-510.
 
-The plan: set Broadcast's Wash A anchor to red, then raise the master to make it visible.
+The plan: set every LED of Group 1 to red (via the master RGB override — one slider does the job), then raise the gain to make it visible.
 
-1. **Drag universe channel 11 (Broadcast Wash A R) to 255.** Nothing visible yet — the master is still 0, which scales the wash brightness to nothing.
-2. **Drag universe channel 1 (Broadcast Master Intensity) to 255.** Every Lume should light up red. The Stick's LCD header should flip to **"ACTIVE"** (green) and the `f` / `b` counters should be incrementing as QLC+ pumps frames.
-3. **Drag universe channel 12 (Broadcast Wash A G) up.** Red shifts toward orange / yellow as green is added.
-4. **Drag universe channel 1 (Master) back to 0.** The Lume fades to black again. Nothing about the wash colour was lost — master is a pure brightness scalar.
+1. **Drag universe channel 37 (Group 1 Master R) to 255.** Nothing visible yet — the gain is still 0, which scales the baseline to nothing.
+2. **Drag universe channel 40 (Group 1 Master Gain) to 128.** Every Group-1 Lume should light up at the authored red (unity gain = baseline exact). The Stick's LCD header should flip to **"ACTIVE"** (green) and the `f` / `b` counters should be incrementing as QLC+ pumps frames.
+3. **Drag universe channel 38 (Group 1 Master G) up.** Red shifts toward orange / yellow as green is added.
+4. **Drag universe channel 40 (Gain) back to 0.** The Lume fades to black again. Nothing about the baseline colour was lost — gain is a pure multiplier on the per-LED / master baseline.
 
 **Congratulations - this is first light.** Every section onwards is making this richer, not different in kind.
 
-> **Try the per-group routing.** Drag universe channel **51** (Group 1 Wash A R) to 255 + universe channel **41** (Group 1 Master) to 255. **Only Lumes whose `group_id=1` should light up.** Lumes at default `group_id=0` ignore it because Group 1 is not Broadcast. To exercise this you need at least one Lume configured to group 1 via its Settings menu; if all your Lumes are at the default, this slider has no visible effect (which is itself a valid "broadcast isolation" check).
+> **Try the per-group routing.** Drag universe channel **82** (Group 2 Master R) to 255 + universe channel **85** (Group 2 Master Gain) to 128. **Only Lumes whose `group_id=2` should light up.** To exercise this you need at least one Lume configured to group 2 via its Settings menu; if all your Lumes are at the default (groups 1-3 from the random first-install pick), this is a quick way to prove the fleet partitions.
 
 <!-- Verify-and-screenshot: a Lume responding to a slider drag on Simple Desk. Phone camera + the bracelet / Tildagon ring lit up; QLC+ window in the background. -->
 
-### Step 4: fire a pulse
+### Step 4: paint a per-LED pattern
 
-Wash anchors hold a continuous baseline. The pulse channels fire transient flashes on top.
+The per-LED baseline is what you use to paint a "scene" — a specific colour on each of the twelve LEDs around the ring. The gain fader rides this live during the song.
 
-1. **Drag channels 3 / 4 / 5 (Pulse RGB) to 255 / 255 / 255** - white pulse colour.
-2. **Drag channel 6 (Pulse trigger) up to 200 then back down.** On the way up - the moment it crosses 128 - one pulse fires. The trigger is rising-edge: held at 200 it won't refire. Drop back below 128 to re-arm; raise again to fire another pulse.
-3. **Notice the firmware-side debouncing.** Wiggling the trigger slider rapidly only fires when the value crosses the 128 threshold from below.
+1. **Drag the Group 1 Master R / G / B (channels 37-39) back to 0.** With master off, the per-LED baseline takes over.
+2. **Drag channels 1-3 (LED 1 RGB) to 255 / 0 / 0.** LED 1 goes red (after you raise gain again).
+3. **Drag channels 4-6 (LED 2 RGB) to 0 / 255 / 0.** LED 2 goes green.
+4. **Drag channels 7-9 (LED 3 RGB) to 0 / 0 / 255.** LED 3 goes blue.
+5. **Drag channel 40 (Gain) to 128.** Your Group-1 ring shows RGB on LEDs 1-3, dark elsewhere.
 
-### Step 5: continuous strobe
+That's the scene-setting workflow. In a real show you'd save the 36 per-LED values as a QLC+ Scene (section 8), recall the scene with one button press, and then ride channel 40 live.
 
-Channel 2 is a built-in strobe-rate generator independent of the trigger channel.
+### Step 5: ride the overdrive
 
-1. **Drag channel 2 to 64.** Pulses fire at ~1 Hz. (The mapping is linear: 255 = 4 Hz, the architecture-spec safety floor.)
-2. **Drag channel 2 to 255.** Pulses at 4 Hz - the maximum.
-3. **Drag back to 0** to stop the strobe.
+Gain above 128 is **overdrive** — the Lume boosts channels above the authored baseline. Honoured verbatim on USB-powered Lumes; clamped at unity on battery-only Lumes so punter wearables stay inside their brightness envelope.
 
-Strobe and the manual trigger are independent: you can have a 1 Hz auto-strobe AND fire manual triggers on top of it from channel 6.
+1. **Drag channel 40 (Gain) to 200.** On USB-powered Lumes the ring brightens noticeably above the authored baseline. On battery-only Lumes it stops at unity.
+2. **Drag channel 40 back to 128** and then to **0** to confirm the fade works cleanly.
 
-### Step 6: exit cleanly
+This is the LD's live performance surface — one channel per group, rising on the drop, falling in the quiet bits.
+
+### Step 6: grand master + blackout
+
+The global block at channels 509-510 scales / cuts the whole fleet at once.
+
+1. **Drag the per-group gains (channel 40, 85, …) to 128** on whichever groups you've patched.
+2. **Drag channel 509 (Grand Master) between 0 and 128.** The whole fleet fades together — one fader, every group.
+3. **Drag channel 510 (Blackout) to 255.** Instant fleet-wide dark, regardless of grand master or per-group state.
+4. **Drag channel 510 back to 0.** Fleet returns to whatever the per-group gains say.
+
+### Step 7: exit cleanly
 
 Long-press Btn2 on the Stick to return to the Director picker, then again to leave Director back to the Menu. DMX Bridge emits a 1 s release fade on the way out so the Lumes go to black smoothly rather than snapping off.
 
@@ -545,11 +559,13 @@ Right-click in the Scenes folder (or use the toolbar / + button - the exact gest
 In the Scene editor:
 
 1. **Rename the Scene** to something meaningful - "Verse" for our first one.
-2. **Pick the channels** the Scene should set. The editor exposes the channels of the active universe; tick the ones you want this Scene to touch. **Channels you don't tick are left at their last value** when the Scene is recalled - so a Scene that only sets the wash anchors keeps any operator-driven master / pulse values intact.
-3. **Set values** on the ticked channels:
-   - Channel 1 (Master): 200 (medium-bright)
-   - Channels 7-9 (Wash A R/G/B): 120 / 30 / 0 - a warm orange. Matches the Bass & Drift Verse palette anchor A.
-   - Channels 10-12 (Wash B R/G/B): 60 / 10 / 0 - the corresponding dim red anchor B.
+2. **Pick the channels** the Scene should set. The editor exposes the channels of the active universe; tick the ones you want this Scene to touch. **Channels you don't tick are left at their last value** when the Scene is recalled - so a Scene that only sets the per-LED baseline keeps the operator-driven gain intact.
+3. **Set values** on the ticked channels. For a warm-orange Verse look, the simplest approach is the group master RGB override (one slider per channel instead of twelve):
+   - Group 1 Channel 37 (Master R): 200
+   - Group 1 Channel 38 (Master G): 50
+   - Group 1 Channel 39 (Master B): 0
+
+   For a richer per-LED scene (different colours around the ring), set channels 1-36 individually instead — same idea, just twelve times the typing. Scenes that touch the per-LED baseline change infrequently (one per song, or per look); the gain fader (channel 40) is what the LD rides live.
 
 Save the Scene (Ctrl-S or the toolbar Save button).
 
@@ -568,11 +584,12 @@ Either way, the Lumes should switch to your "Verse" colour.
 Repeat steps 2-4 with a different colour set:
 
 - **Name:** "Chorus"
-- **Channel 1 (Master):** 255 (full brightness)
-- **Channels 7-9:** 0 / 220 / 255 - cool cyan, matching the Cool palette in Bass & Drift's chorus.
-- **Channels 10-12:** 200 / 0 / 220 - hot magenta anchor B.
+- **Group 1 Channel 37 (Master R):** 0
+- **Group 1 Channel 38 (Master G):** 220
+- **Group 1 Channel 39 (Master B):** 255 - cool cyan.
+- **Group 1 Channel 40 (Master Gain):** 128 - unity
 
-Now you have two saved looks. You can recall either at any time. This is the building block for everything that follows.
+Now you have two saved looks. You can recall either at any time. This is the building block for everything that follows. When the drop hits, bump channel 40 to 200 live for a punchy overdrive hit.
 
 ### Fading between Scenes
 
@@ -732,11 +749,13 @@ The village-talk demo will ship its workspace file alongside the slide deck as p
 | **DMX Bridge** | A NocturNation sub-mode within Director that swaps the input source from local interaction to an external DMX stream. Entered via the Director's picker overlay (section 7); exited via back-gesture. |
 | **Enttec DMX USB Pro** | A widely-supported FTDI-based USB-DMX adapter from Enttec. NocturNation's Stick speaks the same byte-framing this adapter does, over USB-CDC, so consoles that support Enttec Pro can output to it (via the shim on macOS / direct on other paths). |
 | **Enttec Pro framing** | The byte-format Enttec DMX USB Pro carries DMX in: `0x7E` start, label, length, DMX start code, 512 channel bytes, `0xE7` end. The shim wraps each Art-Net packet in this framing before writing to the Stick. |
-| **Fixture** | A logical lighting device occupying a contiguous range of DMX channels. The NocturNation fixture is 12 channels per Lume group. See section 4 + the channel layout in section 7. |
+| **Fixture** | A logical lighting device occupying a contiguous range of DMX channels. The NocturNation group fixture is 45 channels per Lume group; the Global fixture is 2 channels at the top of the universe. See section 4 + the channel layout in section 7. |
 | **Lume** | A NocturNation receive-only device that renders lighting events (PixMob bracelet, Tildagon badge, second Stick in Lume mode). |
-| **Master Intensity** | Channel 1 in the NocturNation fixture. Multiplies the wash + pulse output brightness. Set to 0 = blackout. |
+| **Master Gain** | Channel 40 in the NocturNation group fixture. Live multiplier on the group's per-LED baseline: 128 = render the authored baseline exactly, 0 = group dark, > 128 = overdrive (honoured on USB-powered Lumes, clamped at unity on battery Lumes). The LD's main performance fader. |
+| **Grand Master** | Channel 509 in the global fixture. Fleet-wide gain across every group simultaneously. |
+| **Blackout** | Channel 510 in the global fixture. Any value ≥ 128 forces the whole fleet dark regardless of per-group state. The panic cut. |
 | **Patch** | Lighting-design jargon for the mapping between fixtures and DMX channel addresses. QLC+'s Fixtures panel does the patch. |
-| **Pulse** | A short flash (NocturNation's `LIGHT_PULSE` wire frame). Fired by the Pulse Trigger channel (rising edge) or by the strobe channel (continuous cadence). |
+| **Pulse** | A short flash (NocturNation's `LIGHT_PULSE` wire frame). Not exposed to the LD on the v3 gain universe — pulses belong to the show-cue layer, not the DMX fader rig. |
 | **sACN (E1.31)** | The other modern Ethernet-based DMX transport, also supported by QLC+. NocturNation's shim uses Art-Net because mich181189/Tildagon-ArtNet provided a reference implementation we could lean on; the architectural design would work identically with sACN. |
 | **Scene** | A QLC+ Function that holds a snapshot of channel values. See section 8. |
 | **Shim** | The Python bridge daemon (`artnet-to-enttec-pro.py`) that runs on the laptop alongside QLC+. Listens for Art-Net UDP packets, wraps the DMX payload in Enttec Pro framing, writes to the Stick's serial port. See section 6. |
@@ -746,7 +765,7 @@ The village-talk demo will ship its workspace file alongside the slide deck as p
 | **Universe** | A group of 512 DMX channels addressed as a unit. NocturNation uses one universe per laptop. See section 4. |
 | **USB-CDC** | USB Communications Device Class - the standard way operating systems expose USB devices as serial ports. The Stick enumerates as a USB-CDC device (`/dev/cu.usbmodem*` on macOS, `/dev/ttyACM*` on Linux, `COMn` on Windows). The shim writes Enttec Pro framing into this serial port. |
 | **Virtual Console** | A QLC+ panel for building a custom performance UI - buttons, sliders, cue list widgets you operate during a live show. Optional for track-driven shows. |
-| **Wash** | A continuous baseline lighting state (NocturNation's `LIGHT_WASH` wire frame). The Wash A + Wash B anchors on channels 7-12 define the colour. |
+| **Wash** | A continuous baseline lighting state (NocturNation's `LIGHT_WASH` wire frame). In v3 the baseline is set per-LED on channels 1-36 (or via the group master RGB override at 37-39). |
 
 ---
 

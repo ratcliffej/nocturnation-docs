@@ -423,8 +423,8 @@ A picker leading to four sub-menus:
 
 The `WiFi` submenu was retired in Epic 15 — the fleet runs ESP-NOW in `WIFI_PROTOCOL_LR` mode and 802.11b/g/n is disabled at the radio layer, so no path will ever surface a Wi-Fi config screen now or in the foreseeable future.
 
-**DMX** (stub, reserved for Epic 7):
-- Carrier, Universe ID, Channel mapping. Not functional in v0.5.
+**DMX** (DMX Bridge mode, active):
+- The Stick acts as an Enttec DMX USB Pro receiver when `DMX Bridge` is picked from the Director picker overlay. A laptop running QLC+ (and the Art-Net → Enttec-Pro shim) writes DMX frames down the USB-C cable; the Stick parses the universe and broadcasts the resulting `LIGHT_WASH` / `LIGHT_GAIN` events to the fleet. Universe layout and fixture-install walkthrough live in [qlc-plus-beginners-guide.md](../qlc-plus-beginners-guide.md); the published QLC+ fixtures live under [qlc-fixtures/](../qlc-fixtures/).
 
 **LED Strip** (active on hosts with a strip wired in - Atom Lite, Plus2, S3):
 - `Enable` - master gate on the LED-strip render path. NVS key `strip_en`, default on. When off, the driver drops all events; nothing reaches the strip.
